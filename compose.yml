@@ -1,0 +1,50 @@
+services:
+  redis:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+    # network_mode: host
+    networks: 
+      - agent-net
+
+  crewai:
+    build: ./crewai-service
+    image: crewai:latest
+    env_file: .env
+    depends_on:
+      - redis
+    networks:
+      - agent-net
+
+  metagpt:
+    build: ./metagpt-service
+    image: metagpt:latest
+    volumes:
+      - ~/workspace:/app/workspace
+      - ~/.metagpt/config2.yaml:/app/config/config2.yaml
+    env_file: .env
+    depends_on:
+      - redis
+    networks:
+      - agent-net
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - HOSTNAME=0.0.0.0
+      - CHOKIDAR_USEPOLLING=true
+      - METAGPT_PROJECT_ROOT=/app
+  openhands:
+    build: ./openhands-service
+    image: openhands:latest
+    volumes:
+      - ./workspace:/app/workspace
+      - ~/.aws:/root/.aws:ro
+    env_file: .env
+    depends_on:
+      - redis
+    networks:
+      - agent-net
+
+networks:
+  agent-net:
+    driver: bridge

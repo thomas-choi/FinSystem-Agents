@@ -1,0 +1,8 @@
+# OpenHands Ops Worker Dependencies
+openhands-sdk # Core SDK (openhands.sdk)
+openhands-tools  # Built-in tools (openhands.tools)
+# penhands-workspace # Workspace backends (openhands.workspace)
+# openhands-agent-server # Remote agent server (openhands.agent_server)
+playwright
+redis
+python-dotenv
